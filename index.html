@@ -8,7 +8,7 @@
 
 <style>
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--music-player-offset, 0px); }
 
 :root {
   --accent: #00b7ff;
@@ -391,6 +391,7 @@ footer {
 }
 .music-player[hidden], .music-player [hidden] { display: none; }
 .music-player {
+  position: sticky; top: 0; z-index: 20;
   display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
   gap: 8px 12px; padding: 10px 14px; background: #101410; color: #fff;
   border-bottom: 1px solid #344b30;
@@ -1238,10 +1239,12 @@ document.addEventListener("DOMContentLoaded", buildProducts);
     playRequested = true;
     status.textContent = tracks[selected].title;
     updateToggle();
-    audio.play().catch(() => {
+    audio.play().catch(error => {
       if (request !== attempt) return;
       playRequested = false;
-      status.textContent = "Could not play " + tracks[selected].title + ".";
+      if (error.name !== "NotAllowedError") {
+        status.textContent = "Could not play " + tracks[selected].title + ".";
+      }
       updateToggle();
     });
   }
@@ -1268,6 +1271,13 @@ document.addEventListener("DOMContentLoaded", buildProducts);
   previous.hidden = next.hidden = !playlist;
   loadTrack(0);
   player.hidden = false;
+  const updateOffset = () => {
+    document.documentElement.style.setProperty("--music-player-offset", player.offsetHeight + "px");
+  };
+  updateOffset();
+  if ("ResizeObserver" in window) new ResizeObserver(updateOffset).observe(player);
+  // In-page links keep this audio element mounted. Only a new page load attempts autoplay.
+  play();
 })();
 </script>
 
