@@ -402,6 +402,36 @@ footer {
 }
 .music-player button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .music-player-status { overflow-wrap: anywhere; }
+.music-radio-intro { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.music-radio-title { display: block; color: #e9ff9b; font-size: 1.05rem; font-weight: 800; }
+.music-radio-caption { display: block; color: #e5eedb; font-size: .84rem; margin-top: 3px; }
+.music-radio-wave { display: flex; align-items: center; gap: 3px; height: 32px; color: #d3ff56; }
+.music-radio-wave span { display: block; width: 4px; height: 12px; border-radius: 2px; background: currentColor; }
+.music-radio-wave span:nth-child(2) { height: 23px; }
+.music-radio-wave span:nth-child(3) { height: 30px; }
+.music-radio-wave span:nth-child(4) { height: 18px; }
+.music-player[data-radio-intro="true"] {
+  background: linear-gradient(110deg, #142d3e, #152a1c 52%, #263417);
+  border-top: 1px solid #7af5da; border-bottom: 1px solid #8db53a;
+  gap: 8px 20px; padding: 12px;
+}
+.music-player[data-radio-intro="true"] #music-toggle {
+  background: #d3ff56; color: #142006; font-weight: 800; border-color: #d3ff56;
+  box-shadow: 0 0 16px #bbfb4344; padding-inline: 16px;
+}
+.music-player[data-radio-intro="true"] #music-toggle::before {
+  content: ""; display: inline-block; width: 0; height: 0; margin-right: 8px;
+  border-block: 5px solid transparent; border-left: 8px solid currentColor;
+}
+.music-player[data-radio-intro="true"] #music-previous,
+.music-player[data-radio-intro="true"] #music-next { display: none; }
+.music-player[data-radio-intro="true"] .music-player-status {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+@media (max-width: 520px) {
+  .music-player:not([data-radio-intro="true"]) .music-player-status { flex-basis: 100%; font-size: .84rem; }
+}
+
 </style>
 </head>
 
@@ -417,7 +447,14 @@ footer {
   <div class="motto">NUGS NOT DRUGS</div>
 </header>
 
-<section class="music-player" id="music-player" aria-label="Background music" hidden>
+<section class="music-player" id="music-player" aria-label="Joe’s Grows Radio" data-radio-intro="true" hidden>
+  <div class="music-radio-intro" id="music-radio-intro">
+    <span class="music-radio-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+    <span>
+      <span class="music-radio-title">Joe’s Grows Radio</span>
+      <span class="music-radio-caption">Set the vibe with Joe’s songs and trap beats.</span>
+    </span>
+  </div>
   <span class="music-player-status" id="music-player-status" role="status"></span>
   <button type="button" id="music-previous" hidden>Previous</button>
   <button type="button" id="music-toggle">Play Music</button>
@@ -1217,6 +1254,7 @@ document.addEventListener("DOMContentLoaded", buildProducts);
 
   const player = document.getElementById("music-player");
   const status = document.getElementById("music-player-status");
+  const intro = document.getElementById("music-radio-intro");
   const audio = document.getElementById("music-audio");
   const toggle = document.getElementById("music-toggle");
   const previous = document.getElementById("music-previous");
@@ -1239,10 +1277,16 @@ document.addEventListener("DOMContentLoaded", buildProducts);
     playRequested = true;
     status.textContent = tracks[selected].title;
     updateToggle();
-    audio.play().catch(error => {
+    audio.play().then(() => {
+      if (request !== attempt) return;
+      player.dataset.radioIntro = "false";
+      intro.hidden = true;
+    }).catch(error => {
       if (request !== attempt) return;
       playRequested = false;
       if (error.name !== "NotAllowedError") {
+        player.dataset.radioIntro = "false";
+        intro.hidden = true;
         status.textContent = "Could not play " + tracks[selected].title + ".";
       }
       updateToggle();
