@@ -20,6 +20,10 @@
       "dest": "/public/audio/$1"
     },
     {
+      "src": "/video/(.*)",
+      "dest": "/public/video/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
     }
