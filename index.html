@@ -163,7 +163,9 @@ header p {
 .design-picker summary { color: var(--accent); cursor: pointer; padding: 10px 0; font-weight: bold; }
 .design-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 12px; }
 .design-tile { background: #221a2e; border: 2px solid #514264; border-radius: 10px; overflow: hidden; color: #fff; font: inherit; font-size: .84rem; padding: 0 0 8px; cursor: pointer; }
-.design-tile img { width: 100%; display: block; margin-bottom: 7px; }
+.design-tile img { width: 100%; display: block; margin-bottom: 7px; aspect-ratio: 395 / 344; object-fit: contain; background: #17141e; }
+.design-tile img[src*="harvest-tube"] { aspect-ratio: 5 / 1; }
+.design-tile img[src*="harvest-tubes-set"] { aspect-ratio: 1440 / 1100; }
 .design-tile span { display: block; padding: 0 5px; }
 .design-tile:hover, .design-tile:focus-visible, .design-tile[aria-pressed="true"] { border-color: var(--accent); }
 .chest-preview { display: inline-block; margin: 4px 0 12px; font: inherit; background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
