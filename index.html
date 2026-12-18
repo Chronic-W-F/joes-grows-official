@@ -157,6 +157,16 @@ header p {
 
 .gallery img:hover { border-color: var(--accent); }
 
+
+.featured-product-img { max-height: 380px; object-fit: contain; background: #17141e; }
+.design-picker { margin: 14px 0; text-align: left; }
+.design-picker summary { color: var(--accent); cursor: pointer; padding: 10px 0; font-weight: bold; }
+.design-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 12px; }
+.design-tile { background: #221a2e; border: 2px solid #514264; border-radius: 10px; overflow: hidden; color: #fff; font: inherit; font-size: .84rem; padding: 0 0 8px; cursor: pointer; }
+.design-tile img { width: 100%; display: block; margin-bottom: 7px; }
+.design-tile span { display: block; padding: 0 5px; }
+.design-tile:hover, .design-tile:focus-visible, .design-tile[aria-pressed="true"] { border-color: var(--accent); }
+.chest-preview { display: inline-block; margin: 4px 0 12px; font: inherit; background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .card-content { padding: 20px; }
 
 .card-title {
@@ -493,7 +503,7 @@ footer {
       </p>
       <br>
       <p>
-        Shipping: $10 flat per order. Stickers ship for $1 when ordered without hats, shirts or button packs. The Bud Buddy adds no shipping charge.
+        Shipping: $10 flat on orders with hats, doob tubes, or button packs. Tees, hoodies, and the Bud Buddy ship free. Stickers ship for $1 unless a flat-rate item is in the order.
         Orders with a merchandise subtotal of $100 or more ship free. The cart shows the current rate for your order.
       </p>
     </div>
@@ -703,6 +713,23 @@ var SHIPPING_PRIORITY = {
   apparel: 3
 };
 
+
+var apparelDesigns = [
+  "Joe & Cosmo", "Joe’s Grows Classic", "Joe’s Grows Portrait", "Harvest Heroes",
+  "Cosmic Harvest", "Death Before Defoliation", "American Grown", "Midnight Growers Club",
+  "Nugs Not Drugs", "Roots Run Deep", "Night Shift", "Ride Free",
+  "Rolling Schmoke", "Got CalMag?", "Two More Weeks", "Area 420", "Rest in Pests",
+  "The pH Police", "Financially Irresponsible", "Abducted by the Hobby",
+  "The Grass Is Greener", "High Noon", "Trust Me, I’m a Grower", "One Man’s Trash"
+].map(function(name, i) { return String.fromCharCode(65+i) + " · " + name; });
+var tubeDesigns = [
+  "Joe’s Grows on YouTube", "Nugs Not Drugs (Pink)", "Take Me to Your Grower",
+  "Nugs Not Drugs (Sunset)", "Set of 4 (one of each)"
+];
+function optionImages(options, getFilename) {
+  return Object.fromEntries(options.map(function(option, i) { return [option, getFilename(i)]; }));
+}
+
 var products = [
   {
     code: "JG-01",
@@ -790,35 +817,41 @@ var products = [
   },
   {
     code: "JG-02",
-    name: "Joe's Grows Shirt Collection",
-    price: 35,
-    shippingTier: "apparel",
-    description: "Choose from Joe’s official grower shirt designs. Select your design and shirt size before adding to cart.",
-    image: "got-cal-mag-shirt.jpeg",
-    gallery: [
-      "got-cal-mag-shirt.jpeg",
-      "lets-go-lets-grow-shirt.jpeg",
-      "harvest-heroes-shirt.jpeg",
-      "joes-grows-shirt.jpeg",
-      "nugs-not-drugs-shirt.jpeg"
-    ],
+    name: "Harvest Heroes Tees & Hoodies",
+    price: 40,
+    priceDisplay: "Tees $40 · Hoodies $70",
+    shippingTier: "free",
+    description: "Choose from 24 designs. Previews are shown on black tees. Harvest Heroes™ is printed on the left chest.",
+    image: "harvest-apparel-a.webp",
+    imageOptionIndex: 1,
+    designPicker: true,
+    imageByOption: optionImages(apparelDesigns, function(i) {
+      return "harvest-apparel-" + String.fromCharCode(97+i) + ".webp";
+    }),
+    priceByOption: { "T-shirt": 40, "Hoodie": 70 },
     optionGroups: [
-      {
-        label: "Shirt Design",
-        options: [
-          "Got Cal Mag?",
-          "Let's Go Let's Grow",
-          "Harvest Heroes",
-          "Joe's Grows Logo Shirt",
-          "Nugs Not Drugs Shirt"
-        ]
-      },
-      {
-        label: "Shirt Size",
-        options: ["Small", "Medium", "Large", "XL", "2XL", "3XL"]
-      }
+      { label: "Style", options: ["T-shirt", "Hoodie"] },
+      { label: "Design", options: apparelDesigns },
+      { label: "Color", options: ["White", "Black", "Gray", "Blue", "Red", "Green", "Purple", "Pink"] },
+      { label: "Size", options: ["S", "M", "L", "XL", "2XL", "3XL", "4XL"] }
     ],
-    optionHelp: "Select both the shirt design and size before adding to cart."
+    optionHelp: "Pick a style, design, color, and size before adding to cart."
+  },
+  {
+    code: "JG-06",
+    name: "Joe’s Grows Doob Tubes",
+    price: 5,
+    priceDisplay: "$5 each · 4 for $15",
+    shippingTier: "apparel",
+    description: "Four artwork options. Pick an individual tube or save with the full set of four.",
+    image: "harvest-tubes-set.webp",
+    designPicker: true,
+    imageByOption: optionImages(tubeDesigns, function(i) {
+      return i === 4 ? "harvest-tubes-set.webp" : "harvest-tube-" + (i+1) + ".webp";
+    }),
+    priceByOption: { "Set of 4 (one of each)": 15 },
+    optionGroups: [{ label: "Tube design or set", options: tubeDesigns }],
+    optionHelp: "Choose a single design or the set of four."
   },
   {
     code: "JG-03",
@@ -902,7 +935,7 @@ function money(amount) {
 
 function getShippingLabel(tier) {
   if (tier === "apparel" || tier === "buttons") return "$" + SHIPPING_RATES[tier] + " flat shipping per order";
-  if (tier === "sticker") return "$" + SHIPPING_RATES.sticker + " sticker shipping without hats, shirts or button packs";
+  if (tier === "sticker") return "$" + SHIPPING_RATES.sticker + " sticker shipping when no flat-rate item is in the order";
   return "FREE shipping included";
 }
 
@@ -931,7 +964,7 @@ function getShippingDetails(subtotal) {
   return {
     tier: highestTier,
     cost: SHIPPING_RATES[highestTier],
-    label: highestTier === "free" ? "Shipping: FREE (Bud Buddy)" : "Shipping: $" + money(SHIPPING_RATES[highestTier])
+    label: highestTier === "free" ? "Shipping: FREE" : "Shipping: $" + money(SHIPPING_RATES[highestTier])
   };
 }
 
@@ -948,7 +981,8 @@ function buildProducts() {
     card.className = "card";
 
     var mainImg = document.createElement("img");
-    mainImg.className = "main-product-img";
+    mainImg.className = "main-product-img" + (product.designPicker ? " featured-product-img" : "");
+    if (product.designPicker) mainImg.loading = "lazy";
     mainImg.id = "product-image-" + index;
     mainImg.src = "/images/" + product.image;
     mainImg.alt = product.name;
@@ -981,7 +1015,7 @@ function buildProducts() {
 
     var price = document.createElement("div");
     price.className = "price";
-    price.textContent = product.name === "Joe's Grows Hat Collection" ? "$20 - $25" : "$" + money(product.price);
+    price.textContent = product.priceDisplay || (product.name === "Joe's Grows Hat Collection" ? "$20 - $25" : "$" + money(product.price));
     content.appendChild(price);
 
     var ship = document.createElement("div");
@@ -994,10 +1028,20 @@ function buildProducts() {
     desc.textContent = product.description;
     content.appendChild(desc);
 
+    if (product.code === "JG-02") {
+      var chest = document.createElement("button");
+      chest.type = "button";
+      chest.className = "chest-preview";
+      chest.textContent = "See left-chest logo";
+      chest.onclick = function() { openLightbox("/images/harvest-apparel-chest.webp"); };
+      content.appendChild(chest);
+    }
     if (product.optionGroups && product.optionGroups.length > 0) {
       product.optionGroups.forEach(function(group, groupIndex) {
-        var label = document.createElement("div");
+        var label = document.createElement("label");
+        label.htmlFor = "option-" + index + "-" + groupIndex;
         label.className = "option-label";
+        label.style.display = "block";
         label.textContent = group.label;
         content.appendChild(label);
 
@@ -1021,6 +1065,39 @@ function buildProducts() {
 
         select.onchange = function() { updateSelectionPreview(index); };
         content.appendChild(select);
+
+        if (product.designPicker && groupIndex === (product.imageOptionIndex || 0)) {
+          var picker = document.createElement("details");
+          picker.className = "design-picker";
+          var summary = document.createElement("summary");
+          summary.textContent = product.code === "JG-02" ? "Browse all 24 design photos" : "Browse tube designs";
+          picker.appendChild(summary);
+          var tiles = document.createElement("div");
+          tiles.className = "design-tiles";
+          group.options.forEach(function(optionText) {
+            var tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "design-tile";
+            tile.dataset.design = optionText;
+            tile.setAttribute("aria-pressed", "false");
+            var img = document.createElement("img");
+            img.alt = "";
+            img.loading = "lazy";
+            img.src = "/images/" + product.imageByOption[optionText];
+            var caption = document.createElement("span");
+            caption.textContent = optionText;
+            tile.append(img, caption);
+            tile.onclick = function() {
+              select.value = optionText;
+              updateSelectionPreview(index);
+              picker.open = false;
+              select.focus();
+            };
+            tiles.appendChild(tile);
+          });
+          picker.appendChild(tiles);
+          select.after(picker);
+        }
       });
 
       var help = document.createElement("div");
@@ -1066,7 +1143,9 @@ function getProductPrice(index, selections) {
   var product = products[index];
 
   if (product.priceByOption && selections && selections.length > 0) {
-    var firstSelection = selections[0].value;
+    var firstLabel = product.optionGroups && product.optionGroups[0].label;
+    var first = selections.find(function(selection) { return selection.label === firstLabel; });
+    var firstSelection = first && first.value;
     if (product.priceByOption[firstSelection]) return product.priceByOption[firstSelection];
   }
 
@@ -1079,7 +1158,12 @@ function updateSelectionPreview(index) {
   if (!preview) return;
 
   var selections = getSelectedOptions(index);
-  var selectedOption = selections[0] && selections[0].value;
+  var imageSelect = document.getElementById("option-" + index + "-" + (product.imageOptionIndex || 0));
+  var selectedOption = imageSelect && imageSelect.value;
+  var picker = product.designPicker && imageSelect.nextElementSibling;
+  if (picker) picker.querySelectorAll(".design-tile").forEach(function(tile) {
+    tile.setAttribute("aria-pressed", String(tile.dataset.design === selectedOption));
+  });
   var selectedImage = product.imageByOption && product.imageByOption[selectedOption];
   var productImage = document.getElementById("product-image-" + index);
   if (productImage && product.imageByOption) {
