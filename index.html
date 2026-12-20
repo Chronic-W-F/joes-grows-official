@@ -263,6 +263,38 @@ header p {
   font-weight: bold;
 }
 
+.promo-code-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.promo-code-field {
+  flex: 0 1 240px;
+  min-width: 0;
+  color: #ddd;
+  text-align: left;
+  font-weight: bold;
+}
+.promo-code-field input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 12px;
+  color: #fff;
+  background: #181818;
+  border: 1px solid #777;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+}
+.promo-code-form button { min-height: 44px; }
+.promo-status-text { margin-top: 8px; color: #ddd; }
+.promo-status-text:empty { display: none; }
+.promo-status-text[data-error="true"] { color: #ffa9a9; }
+.cart-discount { margin-top: 10px; color: var(--accent); font-weight: bold; }
+
 .shipping-total {
   margin-top: 12px;
   color: #ccc;
@@ -569,7 +601,15 @@ footer {
       <div class="section-title">Cart</div>
       <div id="cartItems"></div>
 
+      <form class="promo-code-form" id="promoCodeForm">
+        <label class="promo-code-field" for="promoCodeInput">Promo code
+          <input id="promoCodeInput" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="promoCodeStatus">
+        </label>
+        <button class="cart-btn" type="submit">Apply</button>
+      </form>
+      <div class="promo-status-text" id="promoCodeStatus" role="status"></div>
       <div class="cart-total" id="cartTotal">Subtotal: $0.00</div>
+      <div class="cart-discount" id="cartDiscount" hidden></div>
       <div class="shipping-total" id="shippingTotal">Shipping: $0.00</div>
       <div class="grand-total" id="grandTotal">Total: $0.00</div>
 
@@ -958,6 +998,63 @@ var products = [
 ];
 
 var cart = [];
+var PROMO_CODE = "COSMO10";
+var appliedPromoCode = "";
+
+function getOrderTotals() {
+  var subtotalCents = cart.reduce(function(sum, item) {
+    return sum + Math.round(item.price * 100);
+  }, 0);
+  var subtotal = subtotalCents / 100;
+  var hasPromo = appliedPromoCode === PROMO_CODE && cart.length > 0;
+  var discountCents = hasPromo ? Math.round(subtotalCents / 10) : 0;
+  // Preserve the existing free-shipping threshold and rates.
+  var shipping = getShippingDetails(subtotal);
+  return {
+    subtotal: subtotal,
+    hasPromo: hasPromo,
+    discount: discountCents / 100,
+    shipping: shipping,
+    total: (subtotalCents - discountCents + Math.round(shipping.cost * 100)) / 100
+  };
+}
+
+function setPromoStatus(message, error) {
+  var status = document.getElementById("promoCodeStatus");
+  var input = document.getElementById("promoCodeInput");
+  status.textContent = message;
+  status.dataset.error = error ? "true" : "false";
+  input.setAttribute("aria-invalid", error ? "true" : "false");
+}
+
+function applyPromoCode() {
+  var input = document.getElementById("promoCodeInput");
+  var code = input.value.trim().toUpperCase();
+  appliedPromoCode = code === PROMO_CODE ? PROMO_CODE : "";
+  if (!code) {
+    setPromoStatus("", false);
+  } else if (appliedPromoCode) {
+    input.value = PROMO_CODE;
+    setPromoStatus("COSMO10 applied: 10% off merchandise.", false);
+  } else {
+    setPromoStatus("That code isn’t valid. Check it or clear the field to continue.", true);
+  }
+  renderCart();
+  return !code || Boolean(appliedPromoCode);
+}
+
+document.getElementById("promoCodeForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  applyPromoCode();
+});
+document.getElementById("promoCodeInput").addEventListener("input", function() {
+  setPromoStatus("", false);
+  if (appliedPromoCode && this.value.trim().toUpperCase() !== PROMO_CODE) {
+    appliedPromoCode = "";
+    renderCart();
+  }
+});
+
 
 function money(amount) {
   return Number(amount).toFixed(2);
@@ -1261,10 +1358,8 @@ function renderCart() {
   var grandTotal = document.getElementById("grandTotal");
 
   cartItems.innerHTML = "";
-  var subtotal = 0;
 
   cart.forEach(function(item, index) {
-    subtotal += item.price;
 
     var div = document.createElement("div");
     div.className = "cart-item";
@@ -1294,25 +1389,19 @@ function renderCart() {
     cartItems.appendChild(div);
   });
 
-  var shipping = getShippingDetails(subtotal);
-  var finalTotal = subtotal + shipping.cost;
-
-  cartTotal.textContent = "Subtotal: $" + money(subtotal);
-  shippingTotal.textContent = shipping.label;
-  grandTotal.textContent = "Total: $" + money(finalTotal);
+  var totals = getOrderTotals();
+  var discountLine = document.getElementById("cartDiscount");
+  cartTotal.textContent = "Subtotal: $" + money(totals.subtotal);
+  discountLine.hidden = !totals.hasPromo;
+  discountLine.textContent = totals.hasPromo ? "Discount (COSMO10, 10%): -$" + money(totals.discount) : "";
+  shippingTotal.textContent = totals.shipping.label;
+  grandTotal.textContent = "Total: $" + money(totals.total);
 }
 
-function submitOrder() {
-  if (cart.length === 0) {
-    alert("Cart is empty.");
-    return;
-  }
-
-  var subtotal = 0;
+function getOrderEmailUrl(totals) {
   var body = "Joe's Grows Order:\r\n\r\n";
 
   cart.forEach(function(item) {
-    subtotal += item.price;
     body += item.code + " - " + item.name;
 
     if (item.selections && item.selections.length > 0) {
@@ -1325,20 +1414,32 @@ function submitOrder() {
     body += "\r\n";
   });
 
-  var shipping = getShippingDetails(subtotal);
-  var finalTotal = subtotal + shipping.cost;
-
-  body += "\r\nSubtotal: $" + money(subtotal) + "\r\n";
-  body += shipping.label + "\r\n";
-  body += "Total: $" + money(finalTotal) + "\r\n";
+  body += "\r\nSubtotal: $" + money(totals.subtotal) + "\r\n";
+  if (totals.hasPromo) {
+    body += "Promo Code: " + PROMO_CODE + "\r\n";
+    body += "Discount (10%): -$" + money(totals.discount) + "\r\n";
+  }
+  body += totals.shipping.label + "\r\n";
+  body += "Total: $" + money(totals.total) + "\r\n";
   body += "\r\nPayment Type:\r\n";
   body += "\r\nCustomer Name:\r\n";
   body += "Shipping Address:\r\n";
   body += "Email:\r\n";
   body += "Notes:\r\n";
 
-  window.location.href =
-    "mailto:joethegrowguy@gmail.com?subject=" + encodeURIComponent("Joe's Grows Order") + "&body=" + encodeURIComponent(body);
+  return "mailto:joethegrowguy@gmail.com?subject=" + encodeURIComponent("Joe's Grows Order") + "&body=" + encodeURIComponent(body);
+}
+
+function submitOrder() {
+  if (cart.length === 0) {
+    alert("Cart is empty.");
+    return;
+  }
+  if (!applyPromoCode()) {
+    document.getElementById("promoCodeInput").focus();
+    return;
+  }
+  window.location.href = getOrderEmailUrl(getOrderTotals());
 }
 
 function openLightbox(src) {
