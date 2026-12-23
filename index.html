@@ -554,7 +554,7 @@ footer {
       </p>
       <br>
       <p>
-        Shipping: $10 flat on orders with hats, doob tubes, or button packs. Tees, hoodies, and the Bud Buddy ship free. Stickers ship for $1 unless a flat-rate item is in the order.
+        Shipping: $10 flat on orders with hats, doob tubes, or button packs. Tees, hoodies, and the Bud Buddy ship free. Wrap-only orders ship for $3; wraps with stickers ship for $3, with $10 flat-rate merchandise ship for $10 total, and with free-shipping orders ship free. Stickers alone ship for $1.
         Orders with a merchandise subtotal of $100 or more ship free. The cart shows the current rate for your order.
       </p>
     </div>
@@ -772,6 +772,7 @@ var FLAT_SHIPPING_RATE = 10;
 var SHIPPING_RATES = {
   free: 0,
   sticker: 1,
+  wraps: 3,
   buttons: FLAT_SHIPPING_RATE,
   apparel: FLAT_SHIPPING_RATE
 };
@@ -779,8 +780,9 @@ var SHIPPING_RATES = {
 var SHIPPING_PRIORITY = {
   free: 0,
   sticker: 1,
-  buttons: 2,
-  apparel: 3
+  wraps: 2,
+  buttons: 3,
+  apparel: 4
 };
 
 
@@ -796,6 +798,13 @@ var tubeDesigns = [
   "Joe’s Grows on YouTube", "Nugs Not Drugs (Pink)", "Take Me to Your Grower",
   "Nugs Not Drugs (Sunset)", "Set of 4 (one of each)"
 ];
+var wrapDesigns = [
+  "Nugs Not Drugs Edition", "Joe’s Grows Fire Edition", "Harvest Heroes Edition", "Cosmo Galactic Edition"
+];
+var wrapPacks = [
+  "Single wrap", "Any two wraps", "Complete set of four (one of each)", "Two complete sets (two of each)"
+];
+var WRAP_BONUS_ENABLED = false;
 function optionImages(options, getFilename) {
   return Object.fromEntries(options.map(function(option, i) { return [option, getFilename(i)]; }));
 }
@@ -922,6 +931,28 @@ var products = [
     priceByOption: { "Set of 4 (one of each)": 15 },
     optionGroups: [{ label: "Tube design or set", options: tubeDesigns }],
     optionHelp: "Choose a single design or the set of four."
+  },
+  {
+    code: "JG-07",
+    name: "2027 Harvest Heroes Lighter Wrap Collection",
+    price: 3,
+    priceDisplay: "$3 single · $5 any two · $8 set of four · $15 two sets",
+    shippingTier: "wraps",
+    description: "Four collectible designs. Decorative lighter wraps only; the lighters pictured are not included.",
+    image: "harvest-wrap-nugs.webp",
+    gallery: ["harvest-wrap-nugs.webp", "harvest-wrap-fire.webp", "harvest-wrap-heroes.webp", "harvest-wrap-cosmo.webp"],
+    imageByOption: optionImages(wrapDesigns, function(i) {
+      return ["harvest-wrap-nugs.webp", "harvest-wrap-fire.webp", "harvest-wrap-heroes.webp", "harvest-wrap-cosmo.webp"][i];
+    }),
+    imageOptionIndex: 1,
+    wrapBundle: true,
+    priceByOption: { "Single wrap": 3, "Any two wraps": 5, "Complete set of four (one of each)": 8, "Two complete sets (two of each)": 15 },
+    optionGroups: [
+      { label: "Pack", options: wrapPacks },
+      { label: "First wrap design", options: wrapDesigns },
+      { label: "Second wrap design", options: wrapDesigns }
+    ],
+    optionHelp: "Select a pack. Choose one or two designs for the single or duo; complete sets automatically include every design."
   },
   {
     code: "JG-03",
@@ -1062,6 +1093,7 @@ function money(amount) {
 
 function getShippingLabel(tier) {
   if (tier === "apparel" || tier === "buttons") return "$" + SHIPPING_RATES[tier] + " flat shipping per order";
+  if (tier === "wraps") return "$3 wrap shipping alone; no additional charge on $10 or free-shipping orders";
   if (tier === "sticker") return "$" + SHIPPING_RATES.sticker + " sticker shipping when no flat-rate item is in the order";
   return "FREE shipping included";
 }
@@ -1077,6 +1109,15 @@ function getShippingDetails(subtotal) {
       cost: 0,
       label: "Shipping: FREE on orders of $" + FREE_SHIPPING_THRESHOLD + " or more"
     };
+  }
+
+  var hasWraps = cart.some(function(item) { return item.shippingTier === "wraps"; });
+  var nonWrapItems = cart.filter(function(item) { return item.shippingTier !== "wraps"; });
+  // If the non-wrap portion already ships free, wraps ride along free.
+  if (hasWraps && nonWrapItems.length > 0 && nonWrapItems.every(function(item) {
+    return (item.shippingTier || "free") === "free";
+  })) {
+    return { tier: "free", cost: 0, label: "Shipping: FREE" };
   }
 
   var highestTier = "free";
@@ -1152,7 +1193,7 @@ function buildProducts() {
 
     var desc = document.createElement("div");
     desc.className = "card-text";
-    desc.textContent = product.description;
+    desc.textContent = product.description + (WRAP_BONUS_ENABLED && (product.code === "JG-01" || product.code === "JG-02") ? " Includes one free random lighter wrap per qualifying order." : "");
     content.appendChild(desc);
 
     if (product.code === "JG-02") {
@@ -1167,6 +1208,7 @@ function buildProducts() {
       product.optionGroups.forEach(function(group, groupIndex) {
         var label = document.createElement("label");
         label.htmlFor = "option-" + index + "-" + groupIndex;
+        label.id = "label-option-" + index + "-" + groupIndex;
         label.className = "option-label";
         label.style.display = "block";
         label.textContent = group.label;
@@ -1190,7 +1232,10 @@ function buildProducts() {
           select.appendChild(option);
         });
 
-        select.onchange = function() { updateSelectionPreview(index); };
+        select.onchange = function() {
+          if (product.wrapBundle) updateWrapFields(index);
+          updateSelectionPreview(index, groupIndex);
+        };
         content.appendChild(select);
 
         if (product.designPicker && groupIndex === (product.imageOptionIndex || 0)) {
@@ -1247,7 +1292,28 @@ function buildProducts() {
 
     card.appendChild(content);
     productGrid.appendChild(card);
+    if (product.wrapBundle) updateWrapFields(index);
   });
+}
+
+function updateWrapFields(index) {
+  var pack = document.getElementById("option-" + index + "-0").value;
+  var count = pack === wrapPacks[0] ? 1 : pack === wrapPacks[1] ? 2 : 0;
+  [1, 2].forEach(function(j) {
+    var select = document.getElementById("option-" + index + "-" + j);
+    var label = document.getElementById("label-option-" + index + "-" + j);
+    select.disabled = j > count;
+    select.style.display = j > count ? "none" : "";
+    label.style.display = j > count ? "none" : "block";
+    if (j > count) select.value = "";
+  });
+}
+
+function getRequiredOptionCount(index) {
+  var product = products[index];
+  if (!product.wrapBundle) return product.optionGroups ? product.optionGroups.length : 0;
+  var pack = document.getElementById("option-" + index + "-0").value;
+  return pack === wrapPacks[0] ? 2 : pack === wrapPacks[1] ? 3 : 1;
 }
 
 function getSelectedOptions(index) {
@@ -1258,7 +1324,7 @@ function getSelectedOptions(index) {
 
   product.optionGroups.forEach(function(group, groupIndex) {
     var select = document.getElementById("option-" + index + "-" + groupIndex);
-    if (select && select.value !== "") {
+    if (select && !select.disabled && select.value !== "") {
       selections.push({ label: group.label, value: select.value });
     }
   });
@@ -1279,7 +1345,7 @@ function getProductPrice(index, selections) {
   return product.price;
 }
 
-function updateSelectionPreview(index) {
+function updateSelectionPreview(index, changedGroup) {
   var product = products[index];
   var preview = document.getElementById("preview-" + index);
   if (!preview) return;
@@ -1287,6 +1353,10 @@ function updateSelectionPreview(index) {
   var selections = getSelectedOptions(index);
   var imageSelect = document.getElementById("option-" + index + "-" + (product.imageOptionIndex || 0));
   var selectedOption = imageSelect && imageSelect.value;
+  if (product.wrapBundle && changedGroup === 2) {
+    var second = document.getElementById("option-" + index + "-2");
+    if (second && second.value) selectedOption = second.value;
+  }
   var picker = product.designPicker && imageSelect.nextElementSibling;
   if (picker) picker.querySelectorAll(".design-tile").forEach(function(tile) {
     tile.setAttribute("aria-pressed", String(tile.dataset.design === selectedOption));
@@ -1333,7 +1403,7 @@ function addToCart(index) {
   var originalProduct = products[index];
   var selections = getSelectedOptions(index);
 
-  if (originalProduct.optionGroups && selections.length !== originalProduct.optionGroups.length) {
+  if (originalProduct.optionGroups && selections.length !== getRequiredOptionCount(index)) {
     alert("Please complete all selections before adding to cart.");
     return;
   }
@@ -1349,6 +1419,10 @@ function addToCart(index) {
 function removeFromCart(index) {
   cart.splice(index, 1);
   renderCart();
+}
+
+function hasWrapBonus() {
+  return WRAP_BONUS_ENABLED && cart.some(function(item) { return item.code === "JG-01" || item.code === "JG-02"; });
 }
 
 function renderCart() {
@@ -1389,6 +1463,12 @@ function renderCart() {
     cartItems.appendChild(div);
   });
 
+  if (hasWrapBonus()) {
+    var bonus = document.createElement("div");
+    bonus.className = "cart-item";
+    bonus.textContent = "FREE bonus: 1 random Harvest Heroes lighter wrap";
+    cartItems.appendChild(bonus);
+  }
   var totals = getOrderTotals();
   var discountLine = document.getElementById("cartDiscount");
   cartTotal.textContent = "Subtotal: $" + money(totals.subtotal);
@@ -1414,6 +1494,7 @@ function getOrderEmailUrl(totals) {
     body += "\r\n";
   });
 
+  if (hasWrapBonus()) body += "FREE bonus: 1 random Harvest Heroes lighter wrap - $0.00\r\n";
   body += "\r\nSubtotal: $" + money(totals.subtotal) + "\r\n";
   if (totals.hasPromo) {
     body += "Promo Code: " + PROMO_CODE + "\r\n";
