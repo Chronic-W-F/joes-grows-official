@@ -1,4 +1,4 @@
-const {get,put}=require('@vercel/blob');
+const {get,put,list,del}=require('@vercel/blob');
 const {createHash,timingSafeEqual,randomBytes}=require('node:crypto');
 const {initial,validate,visible,hasAsset,clone}=require('../lib/catalog.cjs');
 const {sign,read,cookie,setCookie,safeEqual}=require('../lib/access.cjs');
@@ -6,8 +6,22 @@ const key='catalog/v1/state.json', opts={access:'private'};
 const secret=()=>process.env.JG_SESSION_SECRET;
 function auth(req){const s=read(cookie(req,'jg_session'),secret(),'jg');return s&&['dave','joe'].includes(s.user)&&s.version===process.env['JG_'+s.user.toUpperCase()+'_HASH']?.slice(0,16)?s:null}
 function sameOrigin(req){try{return new URL(req.headers.origin).host===req.headers.host}catch{return false}}
-async function state(){const b=await get(key,{...opts,useCache:false});if(!b||b.statusCode!==200)return {data:initial(),etag:null};return {data:await new Response(b.stream).json(),etag:b.blob.etag};}
-async function save(data,etag){return put(key,JSON.stringify(data),{...opts,contentType:'application/json',addRandomSuffix:false,allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})});}
+const prefix='catalog/v2/revisions/';
+const revisionPath=n=>prefix+String(n).padStart(12,'0')+'.json';
+async function revisionFiles(){let cursor,all=[];do{const r=await list({prefix,cursor,limit:100});all.push(...r.blobs.filter(b=>/^catalog\/v2\/revisions\/\d{12}\.json$/.test(b.pathname)));cursor=r.hasMore?r.cursor:null;}while(cursor);return all.sort((a,b)=>b.pathname.localeCompare(a.pathname));}
+async function state(){
+ const files=await revisionFiles();
+ const path=files[0]?.pathname||key;
+ const b=await get(path,{...opts,useCache:false});
+ if(!b||b.statusCode!==200){if(files.length)throw Error('Revision unavailable');return {data:initial(),etag:null};}
+ return {data:await new Response(b.stream).json(),etag:b.blob.etag};
+}
+async function save(data,etag){
+ const path=revisionPath(data.revision);
+ try{await put(path,JSON.stringify(data),{...opts,contentType:'application/json',addRandomSuffix:false,allowOverwrite:false});}
+ catch(e){const current=await state();if(current.data.revision>=data.revision)throw Object.assign(Error('Concurrent revision'),{name:'BlobPreconditionFailedError'});throw e;}
+ try{const files=await revisionFiles();if(files.length>20)await del(files.slice(20).map(b=>b.url));}catch(e){console.warn('Catalog revision cleanup delayed');}
+}
 const send=(res,status,data)=>res.status(status).json(data);
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -47,5 +61,5 @@ module.exports=async(req,res)=>{
    data.revision+=1;await save(data,etag);return send(res,200,{...data,user:s.user});
  }
  return send(res,405,{error:'Unsupported action'});
- }catch(e){console.error('catalog action error',action,e?.name);return send(res,e?.name==='BlobPreconditionFailedError'?409:400,{error:e?.name==='BlobPreconditionFailedError'?'Catalog changed; reload and retry.':e?.message?.startsWith('Invalid')||e?.message?.startsWith('Wrap pack')?e.message:'Catalog request failed. Try again.'});}
+ }catch(e){console.error('catalog action error',action,e?.name,String(e?.message||'').slice(0,160));return send(res,e?.name==='BlobPreconditionFailedError'?409:400,{error:e?.name==='BlobPreconditionFailedError'?'Catalog changed; reload and retry.':e?.message?.startsWith('Invalid')||e?.message?.startsWith('Wrap pack')?e.message:'Catalog request failed. Try again.'});}
 };
