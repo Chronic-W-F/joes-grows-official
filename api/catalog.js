@@ -1,10 +1,16 @@
 const {get,put,list,del}=require('@vercel/blob');
 const {createHash,timingSafeEqual,randomBytes}=require('node:crypto');
+const credentials=require('../lib/credentials.cjs');
 const {initial,validate,visible,hasAsset,clone}=require('../lib/catalog.cjs');
 const {sign,read,cookie,setCookie,safeEqual}=require('../lib/access.cjs');
 const key='catalog/v1/state.json', opts={access:'private'};
 const secret=()=>process.env.JG_SESSION_SECRET;
-function auth(req){const s=read(cookie(req,'jg_session'),secret(),'jg');return s&&['dave','joe'].includes(s.user)&&s.version===process.env['JG_'+s.user.toUpperCase()+'_HASH']?.slice(0,16)?s:null}
+async function auth(req){
+ const s=read(cookie(req,'jg_session'),secret(),'jg');
+ if(!s||!credentials.supported(s.user))return null;
+ const c=await credentials.credential(s.user);return c&&s.version===c.version?{...s,credential:c}:null;
+}
+function issue(res,user,version){res.setHeader('Set-Cookie',setCookie('jg_session',sign({kind:'jg',user,version,exp:Date.now()+8*3600000},secret()),28800));}
 function sameOrigin(req){try{return new URL(req.headers.origin).host===req.headers.host}catch{return false}}
 const prefix='catalog/v2/revisions/';
 const revisionPath=n=>prefix+String(n).padStart(12,'0')+'.json';
@@ -30,15 +36,16 @@ module.exports=async(req,res)=>{
  if(req.method!=='GET'&&!sameOrigin(req))return send(res,403,{error:'Invalid origin'});
  try{
  if(action==='login'&&req.method==='POST'){
-   const user=String(req.body?.user||'').toLowerCase(),code=String(req.body?.code||'');
-   const hash=process.env['JG_'+user.toUpperCase()+'_HASH'];
-   if(!['dave','joe'].includes(user)||!hash||code.length>128||!safeEqual(createHash('sha256').update(code).digest('hex'),hash))return send(res,401,{error:'Invalid account or access code'});
-   res.setHeader('Set-Cookie',setCookie('jg_session',sign({kind:'jg',user,version:hash.slice(0,16),exp:Date.now()+8*3600000},secret()),28800));
-   return send(res,200,{user});
+   const user=String(req.body?.user||'').toLowerCase(),code=req.body?.code;
+   if(!credentials.supported(user)||typeof code!=='string'||Buffer.byteLength(code)>256)return send(res,401,{error:'Invalid account or password'});
+   if(await credentials.limited(req,user))return send(res,429,{error:'Too many attempts. Please try again after 15 minutes.'});
+   const c=await credentials.credential(user);
+   if(!await credentials.verify(user,code,c))return send(res,401,{error:'Invalid account or password'});
+   issue(res,user,c.version);return send(res,200,{user});
  }
  if(action==='logout'&&req.method==='POST'){res.setHeader('Set-Cookie',setCookie('jg_session','',0));return send(res,200,{ok:true});}
- const s=auth(req);
  if(action==='public'&&req.method==='GET'){const {data}=await state();return send(res,200,visible(data.live));}
+ const s=await auth(req);
  if(action==='asset'&&req.method==='GET'){
    const name=String(req.query.name||'');if(!/^@asset-[a-f0-9]{64}\.jpg$/.test(name))return send(res,404,{error:'Not found'});
    const {data}=await state();if(!s&&!hasAsset(visible(data.live),name))return send(res,404,{error:'Not found'});
@@ -46,6 +53,15 @@ module.exports=async(req,res)=>{
    res.setHeader('Content-Type','image/jpeg');res.setHeader('Cache-Control',s?'no-store':'public,max-age=300');return res.send(Buffer.from(await new Response(b.stream).arrayBuffer()));
  }
  if(!s)return send(res,401,{error:'Sign in to manage the catalog'});
+ if(action==='change-password'&&req.method==='POST'){
+   const current=req.body?.current,next=req.body?.next,confirm=req.body?.confirm;
+   if(typeof next!=='string'||next!==confirm||!credentials.validPassword(next,s.user))return send(res,400,{error:'Use a matching passphrase of at least 16 characters. Four unrelated words are a good choice.'});
+   if(await credentials.limited(req,s.user))return send(res,429,{error:'Too many attempts. Please try again after 15 minutes.'});
+   if(!await credentials.verify(s.user,current,s.credential))return send(res,401,{error:'Current password is incorrect.'});
+   const updated=await credentials.change(s.user,s.credential,next);
+   issue(res,s.user,updated.version);
+   return send(res,200,{ok:true,user:s.user});
+ }
  if(action==='admin'&&req.method==='GET'){const {data}=await state();return send(res,200,{...data,user:s.user});}
  if(action==='upload'&&req.method==='POST'){
    const b=Buffer.from(String(req.body?.jpeg||''),'base64');
@@ -61,5 +77,5 @@ module.exports=async(req,res)=>{
    data.revision+=1;await save(data,etag);return send(res,200,{...data,user:s.user});
  }
  return send(res,405,{error:'Unsupported action'});
- }catch(e){console.error('catalog action error',action,e?.name,String(e?.message||'').slice(0,160));return send(res,e?.name==='BlobPreconditionFailedError'?409:400,{error:e?.name==='BlobPreconditionFailedError'?'Catalog changed; reload and retry.':e?.message?.startsWith('Invalid')||e?.message?.startsWith('Wrap pack')?e.message:'Catalog request failed. Try again.'});}
+ }catch(e){if(action==='login'||action==='change-password'){console.error('Credential operation failed',action,e?.name);if(e?.name==='PasswordValidation')return send(res,400,{error:e.message});if(e?.name==='PasswordConflict')return send(res,409,{error:e.message});return send(res,503,{error:'Account service temporarily unavailable. Please try again.'});}console.error('catalog action error',action,e?.name,String(e?.message||'').slice(0,160));return send(res,e?.name==='BlobPreconditionFailedError'?409:400,{error:e?.name==='BlobPreconditionFailedError'?'Catalog changed; reload and retry.':e?.message?.startsWith('Invalid')||e?.message?.startsWith('Wrap pack')?e.message:'Catalog request failed. Try again.'});}
 };

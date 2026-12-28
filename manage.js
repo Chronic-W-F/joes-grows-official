@@ -10,10 +10,20 @@ function select(label,value,opts,change){const wrap=el('label',label),i=el('sele
 function check(label,v,change){const l=el('label'),i=el('input');i.type='checkbox';i.checked=!!v;i.onchange=()=>{change(i.checked);edited();};l.append(i,document.createTextNode(label));return l;}
 async function api(action,data){const r=await fetch('/api/catalog?action='+action,{method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});let b;try{b=await r.json()}catch{throw Error('Website request failed. Please try again.');}if(!r.ok)throw Error(b.error||'Request failed');return b;}
 function load(b){draft=b.draft;live=b.live;rev=b.revision;user=b.user;dirty=false;$('manager').hidden=false;$('login').hidden=true;$('who').textContent='Signed in as '+(user==='joe'?'Joe':'Dave');render();note('Catalog loaded. Your changes stay private until you publish.');}
-async function reload(confirmLose=false){if(confirmLose&&dirty&&!confirm('Discard unsaved changes and reload?'))return;try{load(await api('admin'))}catch(e){$('manager').hidden=true;$('login').hidden=false;note('Please sign in with your private access code.');}}
+async function reload(confirmLose=false){if(confirmLose&&dirty&&!confirm('Discard unsaved changes and reload?'))return;try{load(await api('admin'))}catch(e){$('manager').hidden=true;$('login').hidden=false;note('Please sign in with your password or initial access code.');}}
 $('loginForm').onsubmit=async e=>{e.preventDefault();try{await api('login',{user:$('account').value,code:$('code').value});$('code').value='';await reload()}catch(e){note(e.message)}};
 $('logout').onclick=async()=>{if(dirty&&!confirm('Sign out and discard unsaved changes?'))return;await api('logout',{});draft=null;location.reload();};
 $('reload').onclick=()=>reload(true);
+$('passwordForm').onsubmit=async e=>{
+ e.preventDefault();
+ const current=$('currentPassword').value,next=$('newPassword').value,confirm=$('confirmPassword').value,status=$('passwordStatus');
+ if(next!==confirm){status.textContent='New passwords do not match.';return;}
+ $('changePassword').disabled=true;status.textContent='Changing your password…';
+ try{await api('change-password',{current,next,confirm});e.target.reset();status.textContent='Password changed. Your old code no longer works. Use your new password next time.';note('Password changed successfully. Your catalog is unchanged.');}
+ catch(err){status.textContent=err.message;}
+ finally{$('changePassword').disabled=false;}
+};
+
 function move(a,i,dir){let n=i+dir;if(n<0||n>=a.length)return;[a[i],a[n]]=[a[n],a[i]];edited();render();}
 function unique(prefix){return prefix+'-'+crypto.randomUUID().slice(0,8)}
 $('addSection').onclick=()=>{draft.sections.push({id:unique('section'),name:'New section',enabled:false});edited();render();};
