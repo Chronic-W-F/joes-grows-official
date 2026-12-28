@@ -2,6 +2,22 @@
   "version": 2,
   "builds": [
     {
+      "src": "api/catalog.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "manage.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "manage.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "manage.css",
+      "use": "@vercel/static"
+    },
+    {
       "src": "index.html",
       "use": "@vercel/static"
     },
@@ -11,6 +27,26 @@
     }
   ],
   "routes": [
+    {
+      "src": "/api/catalog",
+      "dest": "/api/catalog.js"
+    },
+    {
+      "src": "/manage",
+      "dest": "/manage.html"
+    },
+    {
+      "src": "/manage.html",
+      "dest": "/manage.html"
+    },
+    {
+      "src": "/manage.js",
+      "dest": "/manage.js"
+    },
+    {
+      "src": "/manage.css",
+      "dest": "/manage.css"
+    },
     {
       "src": "/images/(.*)",
       "dest": "/public/images/$1"

@@ -525,8 +525,8 @@ footer {
 
 <nav class="nav">
   <a href="#about">About</a>
-  <a href="#buttons">Buttons</a>
-  <a href="#products">Products</a>
+  
+  <a href="#products">Products</a><span id="catalog-nav" style="display:contents"></span>
   <a href="#cart">Cart</a>
   <a href="#worksheet">Worksheet</a>
   <a href="#books">Books</a>
@@ -560,26 +560,6 @@ footer {
     </div>
   </section>
 
-  <section class="section" id="buttons">
-    <div class="section-title">Limited Edition Button Pack</div>
-
-    <div class="info-box">
-      <img src="/images/buttons.png" class="promo-img" alt="Joe's Grows Limited Edition Button Pack">
-
-      <p>
-        Collect all 4 Joe's Grows buttons in one limited edition pack.
-        Includes Nugs Not Drugs, I Survived Re-Veg 2026, Monster Plant Club,
-        and Harvest Heroes.
-      </p>
-
-      <br>
-
-      <button class="cart-btn" onclick="addButtonPackToCart()">
-        Add Button Pack To Cart - $12.99
-      </button>
-    </div>
-  </section>
-
   <section class="section" id="products">
     <div class="section-title">Featured Products</div>
     <div class="merch-promo" id="merch-promo">
@@ -593,7 +573,7 @@ footer {
       </video>
       <p id="merch-promo-status" class="promo-status" role="status"></p>
     </div>
-    <div class="product-grid" id="productGrid"></div>
+    <div id="catalog-status" role="status">Loading merchandise…</div><div id="productGrid"></div>
   </section>
 
   <section class="section" id="cart">
@@ -809,224 +789,7 @@ function optionImages(options, getFilename) {
   return Object.fromEntries(options.map(function(option, i) { return [option, getFilename(i)]; }));
 }
 
-var products = [
-  {
-    code: "JG-01",
-    name: "Joe's Grows Hat Collection",
-    price: 20,
-    shippingTier: "apparel",
-    description: "Choose from Joe's available hat styles. Basic logo hats are $20. Custom color hats are $25.",
-    image: "joes-grows-black-hat.jpeg",
-    gallery: [
-      "joes-grows-black-hat.jpeg",
-      "seed-2-smoke-podcast-black-hat.jpeg",
-      "joes-grows-nugs-not-drugs-black-hat.jpeg",
-      "joes-grows-pheno-hunter-green-hat.jpeg",
-      "joes-grows-certified-og-black-hat.jpeg",
-      "ghost-cut-emerald-frost-hats.jpeg",
-      "midnight-resin-paper-and-ash-smoke-show-hats.jpeg",
-      "gorilla-grow-harvest-hunter-hats.jpeg",
-      "og-emerald-hat.jpeg",
-      "nugs-not-drugs-black-hat.jpeg",
-      "solauto-black-hat.jpeg",
-      "solauto-cup-black-hat.jpeg",
-      "nugs-not-drugs-snapback.jpeg",
-      "harvest-heroes-snapback.jpeg",
-      "harvest-heroes-midnight-toker.webp",
-      "harvest-heroes-gorilla-grower.webp",
-      "harvest-heroes-smoke-signal.webp"
-    ],
-    imageByOption: {
-      "Harvest Heroes Midnight Toker Snapback": "harvest-heroes-midnight-toker.webp",
-      "Harvest Heroes Gorilla Grower Snapback": "harvest-heroes-gorilla-grower.webp",
-      "Harvest Heroes Smoke Signal Snapback": "harvest-heroes-smoke-signal.webp"
-    },
-    optionGroups: [
-      {
-        label: "Hat Style",
-        options: [
-          "Joe's Grows Black Hat",
-          "Seed 2 Smoke Podcast Black Hat",
-          "Joe's Grows Nugs Not Drugs Black Hat",
-          "Joe's Grows Pheno Hunter Green Hat",
-          "Joe's Grows Certified OG Black Hat",
-          "Ghost Cut Hat",
-          "Emerald Frost Hat",
-          "Midnight Resin Hat",
-          "Paper & Ash Hat",
-          "Smoke Show Hat",
-          "Gorilla Grow Hat",
-          "Harvest Hunter Hat",
-          "OG Emerald Hat",
-          "Nugs Not Drugs Black Hat",
-          "Solauto Black Hat",
-          "Solauto Cup Black Hat",
-          "Nugs Not Drugs Snapback",
-          "Harvest Heroes Snapback",
-          "Harvest Heroes Midnight Toker Snapback",
-          "Harvest Heroes Gorilla Grower Snapback",
-          "Harvest Heroes Smoke Signal Snapback"
-        ]
-      }
-    ],
-    priceByOption: {
-      "Joe's Grows Black Hat": 20,
-      "Seed 2 Smoke Podcast Black Hat": 20,
-      "Joe's Grows Nugs Not Drugs Black Hat": 20,
-      "Joe's Grows Pheno Hunter Green Hat": 20,
-      "Joe's Grows Certified OG Black Hat": 20,
-      "Ghost Cut Hat": 25,
-      "Emerald Frost Hat": 25,
-      "Midnight Resin Hat": 25,
-      "Paper & Ash Hat": 25,
-      "Smoke Show Hat": 25,
-      "Gorilla Grow Hat": 25,
-      "Harvest Hunter Hat": 25,
-      "OG Emerald Hat": 25,
-      "Nugs Not Drugs Black Hat": 25,
-      "Solauto Black Hat": 25,
-      "Solauto Cup Black Hat": 25,
-      "Nugs Not Drugs Snapback": 25,
-      "Harvest Heroes Snapback": 25,
-      "Harvest Heroes Midnight Toker Snapback": 20,
-      "Harvest Heroes Gorilla Grower Snapback": 20,
-      "Harvest Heroes Smoke Signal Snapback": 20
-    },
-    optionHelp: "Basic logo hats are $20. Custom color hats are $25. Choose the exact hat style before adding to cart."
-  },
-  {
-    code: "JG-02",
-    name: "Harvest Heroes Tees & Hoodies",
-    price: 40,
-    priceDisplay: "Tees $40 · Hoodies $70",
-    shippingTier: "free",
-    description: "Choose from 24 designs. Previews are shown on black tees. Harvest Heroes™ is printed on the left chest.",
-    image: "harvest-apparel-a.webp",
-    imageOptionIndex: 1,
-    designPicker: true,
-    imageByOption: optionImages(apparelDesigns, function(i) {
-      return "harvest-apparel-" + String.fromCharCode(97+i) + ".webp";
-    }),
-    priceByOption: { "T-shirt": 40, "Hoodie": 70 },
-    optionGroups: [
-      { label: "Style", options: ["T-shirt", "Hoodie"] },
-      { label: "Design", options: apparelDesigns },
-      { label: "Color", options: ["White", "Black", "Gray", "Blue", "Red", "Green", "Purple", "Pink"] },
-      { label: "Size", options: ["S", "M", "L", "XL", "2XL", "3XL", "4XL"] }
-    ],
-    optionHelp: "Pick a style, design, color, and size before adding to cart."
-  },
-  {
-    code: "JG-06",
-    name: "Joe’s Grows Doob Tubes",
-    price: 5,
-    priceDisplay: "$5 each · 4 for $15",
-    shippingTier: "apparel",
-    description: "Four artwork options. Pick an individual tube or save with the full set of four.",
-    image: "harvest-tubes-set.webp",
-    designPicker: true,
-    imageByOption: optionImages(tubeDesigns, function(i) {
-      return i === 4 ? "harvest-tubes-set.webp" : "harvest-tube-" + (i+1) + ".webp";
-    }),
-    priceByOption: { "Set of 4 (one of each)": 15 },
-    optionGroups: [{ label: "Tube design or set", options: tubeDesigns }],
-    optionHelp: "Choose a single design or the set of four."
-  },
-  {
-    code: "JG-07",
-    name: "2027 Harvest Heroes Lighter Wrap Collection",
-    price: 3,
-    priceDisplay: "$3 single · $5 any two · $8 set of four · $15 two sets",
-    shippingTier: "wraps",
-    description: "Four collectible designs. Decorative lighter wraps only; the lighters pictured are not included.",
-    image: "harvest-wrap-nugs.webp",
-    gallery: ["harvest-wrap-nugs.webp", "harvest-wrap-fire.webp", "harvest-wrap-heroes.webp", "harvest-wrap-cosmo.webp"],
-    imageByOption: optionImages(wrapDesigns, function(i) {
-      return ["harvest-wrap-nugs.webp", "harvest-wrap-fire.webp", "harvest-wrap-heroes.webp", "harvest-wrap-cosmo.webp"][i];
-    }),
-    imageOptionIndex: 1,
-    wrapBundle: true,
-    priceByOption: { "Single wrap": 3, "Any two wraps": 5, "Complete set of four (one of each)": 8, "Two complete sets (two of each)": 15 },
-    optionGroups: [
-      { label: "Pack", options: wrapPacks },
-      { label: "First wrap design", options: wrapDesigns },
-      { label: "Second wrap design", options: wrapDesigns }
-    ],
-    optionHelp: "Select a pack. Choose one or two designs for the single or duo; complete sets automatically include every design."
-  },
-  {
-    code: "JG-03",
-    name: "The Bud Buddy",
-    price: 35,
-    shippingTier: "free",
-    description: "Cannabis grow tent organizer shelf with built-in week tracker. Great for meters, tools, sprays, and small grow-room gear.",
-    image: "t-b-b-white.jpeg",
-    gallery: [
-      "t-b-b-1.jpeg",
-      "t-b-b-2.jpeg",
-      "t-b-b-3.png",
-      "t-b-b-4.jpeg",
-      "t-b-b-white.jpeg",
-      "t-b-b-red.png",
-      "t-b-b-green.png",
-      "t-b-b-blue.png"
-    ],
-    optionGroups: [
-      {
-        label: "Bud Buddy Color",
-        options: ["White", "Red", "Green", "Blue"]
-      }
-    ],
-    optionHelp: "The Bud Buddy is $35 with FREE shipping included."
-  },
-  {
-    code: "JG-04",
-    name: "Joe's Grows Stickers",
-    price: 1,
-    shippingTier: "sticker",
-    description: "Add official Joe's Grows and Harvest Heroes stickers to your order. Stickers are $1 each.",
-    image: "nugs-not-drugs-sticker.png",
-    gallery: [
-      "nugs-not-drugs-pot-sticker.png",
-      "alien-sticker.png",
-      "h-h-sticker.png",
-      "nugs-not-drugs-sticker.png",
-      "joes-grows-green-sticker.png",
-      "joes-grows-color-sticker.png",
-      "joes-grows-cosmo-finger-sticker.webp",
-      "joes-grows-joe-and-cosmo-sticker.webp",
-      "joes-grows-cosmo-watering-sticker.webp",
-      "harvest-heroes-white-emblem-sticker.webp",
-      "harvest-heroes-black-emblem-sticker.webp"
-    ],
-    imageByOption: {
-      "Cosmo Middle Finger Sticker": "joes-grows-cosmo-finger-sticker.webp",
-      "Joe & Cosmo Sticker": "joes-grows-joe-and-cosmo-sticker.webp",
-      "Cosmo Watering Sticker": "joes-grows-cosmo-watering-sticker.webp",
-      "Harvest Heroes White Emblem Sticker": "harvest-heroes-white-emblem-sticker.webp",
-      "Harvest Heroes Black Emblem Sticker": "harvest-heroes-black-emblem-sticker.webp"
-    },
-    optionGroups: [
-      {
-        label: "Sticker Design",
-        options: [
-          "Nugs Not Drugs Pot Sticker",
-          "Take Me To Your Grower Alien Sticker",
-          "Harvest Heroes HH Sticker",
-          "Nugs Not Drugs Sticker",
-          "Joe's Grows Green QR Sticker",
-          "Joe's Grows Color QR Sticker",
-          "Cosmo Middle Finger Sticker",
-          "Joe & Cosmo Sticker",
-          "Cosmo Watering Sticker",
-          "Harvest Heroes White Emblem Sticker",
-          "Harvest Heroes Black Emblem Sticker"
-        ]
-      }
-    ],
-    optionHelp: "Choose one sticker design per cart add. Add multiple stickers separately if you want more than one."
-  }
-];
+var products = [];
 
 var cart = [];
 var PROMO_CODE = "COSMO10";
@@ -1140,10 +903,21 @@ function toggleAffiliates() {
   document.getElementById("affiliateList").classList.toggle("active");
 }
 
+function assetSrc(name){return name && name.startsWith("@asset-") ? "/api/catalog?action=asset&name="+encodeURIComponent(name) : "/images/"+name; }
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+var catalogSections=[];
 function buildProducts() {
   var productGrid = document.getElementById("productGrid");
   productGrid.innerHTML = "";
 
+  var groups = new Map();
+  var links=document.getElementById("catalog-nav");links.replaceChildren();
+  catalogSections.forEach(function(section){
+    var row=document.createElement("section");row.id="shop-"+section.id;
+    var title=document.createElement("h2");title.className="section-title";title.textContent=section.name;
+    var grid=document.createElement("div");grid.className="product-grid";row.append(title,grid);productGrid.appendChild(row);groups.set(section.id,grid);
+    var link=document.createElement("a");link.href="#"+row.id;link.textContent=section.name;links.appendChild(link);
+  });
   products.forEach(function(product, index) {
     var card = document.createElement("div");
     card.className = "card";
@@ -1152,7 +926,7 @@ function buildProducts() {
     mainImg.className = "main-product-img" + (product.designPicker ? " featured-product-img" : "");
     if (product.designPicker) mainImg.loading = "lazy";
     mainImg.id = "product-image-" + index;
-    mainImg.src = "/images/" + product.image;
+    mainImg.src = assetSrc(product.image);
     mainImg.alt = product.name;
     mainImg.onerror = function() { this.style.display = "none"; };
     card.appendChild(mainImg);
@@ -1163,9 +937,9 @@ function buildProducts() {
 
       product.gallery.forEach(function(imgName) {
         var thumb = document.createElement("img");
-        thumb.src = "/images/" + imgName;
+        thumb.src = assetSrc(imgName);
         thumb.alt = imgName;
-        thumb.onclick = function() { openLightbox("/images/" + imgName); };
+        thumb.onclick = function() { openLightbox(assetSrc(imgName)); };
         thumb.onerror = function() { this.style.display = "none"; };
         gallery.appendChild(thumb);
       });
@@ -1183,7 +957,7 @@ function buildProducts() {
 
     var price = document.createElement("div");
     price.className = "price";
-    price.textContent = product.priceDisplay || (product.name === "Joe's Grows Hat Collection" ? "$20 - $25" : "$" + money(product.price));
+    price.textContent = product.priceDisplay || "$" + money(product.price);
     content.appendChild(price);
 
     var ship = document.createElement("div");
@@ -1242,7 +1016,7 @@ function buildProducts() {
           var picker = document.createElement("details");
           picker.className = "design-picker";
           var summary = document.createElement("summary");
-          summary.textContent = product.code === "JG-02" ? "Browse all 24 design photos" : "Browse tube designs";
+          summary.textContent = "Browse "+group.options.length+" design photos";
           picker.appendChild(summary);
           var tiles = document.createElement("div");
           tiles.className = "design-tiles";
@@ -1255,7 +1029,7 @@ function buildProducts() {
             var img = document.createElement("img");
             img.alt = "";
             img.loading = "lazy";
-            img.src = "/images/" + product.imageByOption[optionText];
+            img.src = assetSrc(product.imageByOption[optionText] || product.image);
             var caption = document.createElement("span");
             caption.textContent = optionText;
             tile.append(img, caption);
@@ -1291,7 +1065,7 @@ function buildProducts() {
     content.appendChild(button);
 
     card.appendChild(content);
-    productGrid.appendChild(card);
+    (groups.get(product.section)||productGrid).appendChild(card);
     if (product.wrapBundle) updateWrapFields(index);
   });
 }
@@ -1365,7 +1139,7 @@ function updateSelectionPreview(index, changedGroup) {
   var productImage = document.getElementById("product-image-" + index);
   if (productImage && product.imageByOption) {
     productImage.style.display = "";
-    productImage.src = "/images/" + (selectedImage || product.image);
+    productImage.src = assetSrc(selectedImage || product.image);
     productImage.alt = selectedImage ? selectedOption : product.name;
   }
 
@@ -1378,7 +1152,7 @@ function updateSelectionPreview(index, changedGroup) {
   var html = "Selected:<br><br>";
 
   selections.forEach(function(selection) {
-    html += "<strong>" + selection.label + ":</strong> " + selection.value + "<br>";
+    html += "<strong>" + esc(selection.label) + ":</strong> " + esc(selection.value) + "<br>";
   });
 
   html += "<br><strong>Price:</strong> $" + money(selectedPrice) + "<br>";
@@ -1388,15 +1162,8 @@ function updateSelectionPreview(index, changedGroup) {
 }
 
 function addButtonPackToCart() {
-  cart.push({
-    code: "JG-05",
-    name: "Limited Edition Button Pack",
-    price: 12.99,
-    shippingTier: "buttons",
-    selections: []
-  });
-
-  renderCart();
+  var i=products.findIndex(p=>p.code==="JG-05");
+  if(i>=0)addToCart(i);
 }
 
 function addToCart(index) {
@@ -1442,13 +1209,13 @@ function renderCart() {
 
     if (item.selections && item.selections.length > 0) {
       item.selections.forEach(function(selection) {
-        selectionsHTML += selection.label + ": <strong>" + selection.value + "</strong><br>";
+        selectionsHTML += esc(selection.label) + ": <strong>" + esc(selection.value) + "</strong><br>";
       });
     }
 
     div.innerHTML =
-      "<strong>" + item.code + "</strong><br>" +
-      item.name + "<br>" +
+      "<strong>" + esc(item.code) + "</strong><br>" +
+      esc(item.name) + "<br>" +
       selectionsHTML +
       "$" + money(item.price) + "<br>" +
       getShippingLabel(item.shippingTier) +
@@ -1532,7 +1299,17 @@ function closeLightbox() {
   document.getElementById("lightbox").classList.remove("active");
 }
 
-document.addEventListener("DOMContentLoaded", buildProducts);
+document.addEventListener("DOMContentLoaded", async function(){
+  const status=document.querySelector("#catalog-status");
+  try {
+    const response=await fetch("/api/catalog?action=public",{cache:"no-store"});
+    if(!response.ok)throw new Error("Catalog unavailable");
+    const catalog=await response.json();
+    products=catalog.products;catalogSections=catalog.sections;
+    buildProducts();status.textContent=products.length?"":"No products are currently available.";
+    if(location.hash.startsWith("#shop-"))document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  } catch(e){products=[];status.textContent="Merchandise is temporarily unavailable. Please refresh.";console.error(e);}
+});
 </script>
 
 <script>

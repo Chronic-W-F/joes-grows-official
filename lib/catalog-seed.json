@@ -1,0 +1,422 @@
+{
+  "sections": [
+    {
+      "id": "buttons",
+      "name": "Buttons",
+      "enabled": true
+    },
+    {
+      "id": "hats",
+      "name": "Hats",
+      "enabled": true
+    },
+    {
+      "id": "apparel",
+      "name": "Tees & Hoodies",
+      "enabled": true
+    },
+    {
+      "id": "tubes",
+      "name": "Doob Tubes",
+      "enabled": true
+    },
+    {
+      "id": "wraps",
+      "name": "Lighter Wraps",
+      "enabled": true
+    },
+    {
+      "id": "gear",
+      "name": "Gear",
+      "enabled": true
+    },
+    {
+      "id": "stickers",
+      "name": "Stickers",
+      "enabled": true
+    }
+  ],
+  "products": [
+    {
+      "code": "JG-05",
+      "name": "Limited Edition Button Pack",
+      "description": "Collect all 4 Joe’s Grows buttons in one limited edition pack. Includes Nugs Not Drugs, I Survived Re-Veg 2026, Monster Plant Club, and Harvest Heroes.",
+      "price": 12.99,
+      "shippingTier": "buttons",
+      "image": "buttons.png",
+      "section": "buttons",
+      "enabled": true
+    },
+    {
+      "code": "JG-01",
+      "name": "Joe's Grows Hat Collection",
+      "price": 20,
+      "shippingTier": "apparel",
+      "description": "Choose from Joe's available hat styles. Basic logo hats are $20. Custom color hats are $25.",
+      "image": "joes-grows-black-hat.jpeg",
+      "gallery": [
+        "joes-grows-black-hat.jpeg",
+        "seed-2-smoke-podcast-black-hat.jpeg",
+        "joes-grows-nugs-not-drugs-black-hat.jpeg",
+        "joes-grows-pheno-hunter-green-hat.jpeg",
+        "joes-grows-certified-og-black-hat.jpeg",
+        "ghost-cut-emerald-frost-hats.jpeg",
+        "midnight-resin-paper-and-ash-smoke-show-hats.jpeg",
+        "gorilla-grow-harvest-hunter-hats.jpeg",
+        "og-emerald-hat.jpeg",
+        "nugs-not-drugs-black-hat.jpeg",
+        "solauto-black-hat.jpeg",
+        "solauto-cup-black-hat.jpeg",
+        "nugs-not-drugs-snapback.jpeg",
+        "harvest-heroes-snapback.jpeg",
+        "harvest-heroes-midnight-toker.webp",
+        "harvest-heroes-gorilla-grower.webp",
+        "harvest-heroes-smoke-signal.webp"
+      ],
+      "imageByOption": {
+        "Harvest Heroes Midnight Toker Snapback": "harvest-heroes-midnight-toker.webp",
+        "Harvest Heroes Gorilla Grower Snapback": "harvest-heroes-gorilla-grower.webp",
+        "Harvest Heroes Smoke Signal Snapback": "harvest-heroes-smoke-signal.webp"
+      },
+      "optionGroups": [
+        {
+          "label": "Hat Style",
+          "options": [
+            "Joe's Grows Black Hat",
+            "Seed 2 Smoke Podcast Black Hat",
+            "Joe's Grows Nugs Not Drugs Black Hat",
+            "Joe's Grows Pheno Hunter Green Hat",
+            "Joe's Grows Certified OG Black Hat",
+            "Ghost Cut Hat",
+            "Emerald Frost Hat",
+            "Midnight Resin Hat",
+            "Paper & Ash Hat",
+            "Smoke Show Hat",
+            "Gorilla Grow Hat",
+            "Harvest Hunter Hat",
+            "OG Emerald Hat",
+            "Nugs Not Drugs Black Hat",
+            "Solauto Black Hat",
+            "Solauto Cup Black Hat",
+            "Nugs Not Drugs Snapback",
+            "Harvest Heroes Snapback",
+            "Harvest Heroes Midnight Toker Snapback",
+            "Harvest Heroes Gorilla Grower Snapback",
+            "Harvest Heroes Smoke Signal Snapback"
+          ]
+        }
+      ],
+      "priceByOption": {
+        "Joe's Grows Black Hat": 20,
+        "Seed 2 Smoke Podcast Black Hat": 20,
+        "Joe's Grows Nugs Not Drugs Black Hat": 20,
+        "Joe's Grows Pheno Hunter Green Hat": 20,
+        "Joe's Grows Certified OG Black Hat": 20,
+        "Ghost Cut Hat": 25,
+        "Emerald Frost Hat": 25,
+        "Midnight Resin Hat": 25,
+        "Paper & Ash Hat": 25,
+        "Smoke Show Hat": 25,
+        "Gorilla Grow Hat": 25,
+        "Harvest Hunter Hat": 25,
+        "OG Emerald Hat": 25,
+        "Nugs Not Drugs Black Hat": 25,
+        "Solauto Black Hat": 25,
+        "Solauto Cup Black Hat": 25,
+        "Nugs Not Drugs Snapback": 25,
+        "Harvest Heroes Snapback": 25,
+        "Harvest Heroes Midnight Toker Snapback": 20,
+        "Harvest Heroes Gorilla Grower Snapback": 20,
+        "Harvest Heroes Smoke Signal Snapback": 20
+      },
+      "optionHelp": "Basic logo hats are $20. Custom color hats are $25. Choose the exact hat style before adding to cart.",
+      "section": "hats",
+      "enabled": true
+    },
+    {
+      "code": "JG-02",
+      "name": "Harvest Heroes Tees & Hoodies",
+      "price": 40,
+      "priceDisplay": "Tees $40 · Hoodies $70",
+      "shippingTier": "free",
+      "description": "Choose from 24 designs. Previews are shown on black tees. Harvest Heroes™ is printed on the left chest.",
+      "image": "harvest-apparel-a.webp",
+      "imageOptionIndex": 1,
+      "designPicker": true,
+      "imageByOption": {
+        "A · Joe & Cosmo": "harvest-apparel-a.webp",
+        "B · Joe’s Grows Classic": "harvest-apparel-b.webp",
+        "C · Joe’s Grows Portrait": "harvest-apparel-c.webp",
+        "D · Harvest Heroes": "harvest-apparel-d.webp",
+        "E · Cosmic Harvest": "harvest-apparel-e.webp",
+        "F · Death Before Defoliation": "harvest-apparel-f.webp",
+        "G · American Grown": "harvest-apparel-g.webp",
+        "H · Midnight Growers Club": "harvest-apparel-h.webp",
+        "I · Nugs Not Drugs": "harvest-apparel-i.webp",
+        "J · Roots Run Deep": "harvest-apparel-j.webp",
+        "K · Night Shift": "harvest-apparel-k.webp",
+        "L · Ride Free": "harvest-apparel-l.webp",
+        "M · Rolling Schmoke": "harvest-apparel-m.webp",
+        "N · Got CalMag?": "harvest-apparel-n.webp",
+        "O · Two More Weeks": "harvest-apparel-o.webp",
+        "P · Area 420": "harvest-apparel-p.webp",
+        "Q · Rest in Pests": "harvest-apparel-q.webp",
+        "R · The pH Police": "harvest-apparel-r.webp",
+        "S · Financially Irresponsible": "harvest-apparel-s.webp",
+        "T · Abducted by the Hobby": "harvest-apparel-t.webp",
+        "U · The Grass Is Greener": "harvest-apparel-u.webp",
+        "V · High Noon": "harvest-apparel-v.webp",
+        "W · Trust Me, I’m a Grower": "harvest-apparel-w.webp",
+        "X · One Man’s Trash": "harvest-apparel-x.webp"
+      },
+      "priceByOption": {
+        "T-shirt": 40,
+        "Hoodie": 70
+      },
+      "optionGroups": [
+        {
+          "label": "Style",
+          "options": [
+            "T-shirt",
+            "Hoodie"
+          ]
+        },
+        {
+          "label": "Design",
+          "options": [
+            "A · Joe & Cosmo",
+            "B · Joe’s Grows Classic",
+            "C · Joe’s Grows Portrait",
+            "D · Harvest Heroes",
+            "E · Cosmic Harvest",
+            "F · Death Before Defoliation",
+            "G · American Grown",
+            "H · Midnight Growers Club",
+            "I · Nugs Not Drugs",
+            "J · Roots Run Deep",
+            "K · Night Shift",
+            "L · Ride Free",
+            "M · Rolling Schmoke",
+            "N · Got CalMag?",
+            "O · Two More Weeks",
+            "P · Area 420",
+            "Q · Rest in Pests",
+            "R · The pH Police",
+            "S · Financially Irresponsible",
+            "T · Abducted by the Hobby",
+            "U · The Grass Is Greener",
+            "V · High Noon",
+            "W · Trust Me, I’m a Grower",
+            "X · One Man’s Trash"
+          ]
+        },
+        {
+          "label": "Color",
+          "options": [
+            "White",
+            "Black",
+            "Gray",
+            "Blue",
+            "Red",
+            "Green",
+            "Purple",
+            "Pink"
+          ]
+        },
+        {
+          "label": "Size",
+          "options": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL",
+            "3XL",
+            "4XL"
+          ]
+        }
+      ],
+      "optionHelp": "Pick a style, design, color, and size before adding to cart.",
+      "section": "apparel",
+      "enabled": true
+    },
+    {
+      "code": "JG-06",
+      "name": "Joe’s Grows Doob Tubes",
+      "price": 5,
+      "priceDisplay": "$5 each · 4 for $15",
+      "shippingTier": "apparel",
+      "description": "Four artwork options. Pick an individual tube or save with the full set of four.",
+      "image": "harvest-tubes-set.webp",
+      "designPicker": true,
+      "imageByOption": {
+        "Joe’s Grows on YouTube": "harvest-tube-1.webp",
+        "Nugs Not Drugs (Pink)": "harvest-tube-2.webp",
+        "Take Me to Your Grower": "harvest-tube-3.webp",
+        "Nugs Not Drugs (Sunset)": "harvest-tube-4.webp",
+        "Set of 4 (one of each)": "harvest-tubes-set.webp"
+      },
+      "priceByOption": {
+        "Set of 4 (one of each)": 15
+      },
+      "optionGroups": [
+        {
+          "label": "Tube design or set",
+          "options": [
+            "Joe’s Grows on YouTube",
+            "Nugs Not Drugs (Pink)",
+            "Take Me to Your Grower",
+            "Nugs Not Drugs (Sunset)",
+            "Set of 4 (one of each)"
+          ]
+        }
+      ],
+      "optionHelp": "Choose a single design or the set of four.",
+      "section": "tubes",
+      "enabled": true
+    },
+    {
+      "code": "JG-07",
+      "name": "2027 Harvest Heroes Lighter Wrap Collection",
+      "price": 3,
+      "priceDisplay": "$3 single · $5 any two · $8 set of four · $15 two sets",
+      "shippingTier": "wraps",
+      "description": "Four collectible designs. Decorative lighter wraps only; the lighters pictured are not included.",
+      "image": "harvest-wrap-nugs.webp",
+      "gallery": [
+        "harvest-wrap-nugs.webp",
+        "harvest-wrap-fire.webp",
+        "harvest-wrap-heroes.webp",
+        "harvest-wrap-cosmo.webp"
+      ],
+      "imageByOption": {
+        "Nugs Not Drugs Edition": "harvest-wrap-nugs.webp",
+        "Joe’s Grows Fire Edition": "harvest-wrap-fire.webp",
+        "Harvest Heroes Edition": "harvest-wrap-heroes.webp",
+        "Cosmo Galactic Edition": "harvest-wrap-cosmo.webp"
+      },
+      "imageOptionIndex": 1,
+      "wrapBundle": true,
+      "priceByOption": {
+        "Single wrap": 3,
+        "Any two wraps": 5,
+        "Complete set of four (one of each)": 8,
+        "Two complete sets (two of each)": 15
+      },
+      "optionGroups": [
+        {
+          "label": "Pack",
+          "options": [
+            "Single wrap",
+            "Any two wraps",
+            "Complete set of four (one of each)",
+            "Two complete sets (two of each)"
+          ]
+        },
+        {
+          "label": "First wrap design",
+          "options": [
+            "Nugs Not Drugs Edition",
+            "Joe’s Grows Fire Edition",
+            "Harvest Heroes Edition",
+            "Cosmo Galactic Edition"
+          ]
+        },
+        {
+          "label": "Second wrap design",
+          "options": [
+            "Nugs Not Drugs Edition",
+            "Joe’s Grows Fire Edition",
+            "Harvest Heroes Edition",
+            "Cosmo Galactic Edition"
+          ]
+        }
+      ],
+      "optionHelp": "Select a pack. Choose one or two designs for the single or duo; complete sets automatically include every design.",
+      "section": "wraps",
+      "enabled": true
+    },
+    {
+      "code": "JG-03",
+      "name": "The Bud Buddy",
+      "price": 35,
+      "shippingTier": "free",
+      "description": "Cannabis grow tent organizer shelf with built-in week tracker. Great for meters, tools, sprays, and small grow-room gear.",
+      "image": "t-b-b-white.jpeg",
+      "gallery": [
+        "t-b-b-1.jpeg",
+        "t-b-b-2.jpeg",
+        "t-b-b-3.png",
+        "t-b-b-4.jpeg",
+        "t-b-b-white.jpeg",
+        "t-b-b-red.png",
+        "t-b-b-green.png",
+        "t-b-b-blue.png"
+      ],
+      "optionGroups": [
+        {
+          "label": "Bud Buddy Color",
+          "options": [
+            "White",
+            "Red",
+            "Green",
+            "Blue"
+          ]
+        }
+      ],
+      "optionHelp": "The Bud Buddy is $35 with FREE shipping included.",
+      "section": "gear",
+      "enabled": true
+    },
+    {
+      "code": "JG-04",
+      "name": "Joe's Grows Stickers",
+      "price": 1,
+      "shippingTier": "sticker",
+      "description": "Add official Joe's Grows and Harvest Heroes stickers to your order. Stickers are $1 each.",
+      "image": "nugs-not-drugs-sticker.png",
+      "gallery": [
+        "nugs-not-drugs-pot-sticker.png",
+        "alien-sticker.png",
+        "h-h-sticker.png",
+        "nugs-not-drugs-sticker.png",
+        "joes-grows-green-sticker.png",
+        "joes-grows-color-sticker.png",
+        "joes-grows-cosmo-finger-sticker.webp",
+        "joes-grows-joe-and-cosmo-sticker.webp",
+        "joes-grows-cosmo-watering-sticker.webp",
+        "harvest-heroes-white-emblem-sticker.webp",
+        "harvest-heroes-black-emblem-sticker.webp"
+      ],
+      "imageByOption": {
+        "Cosmo Middle Finger Sticker": "joes-grows-cosmo-finger-sticker.webp",
+        "Joe & Cosmo Sticker": "joes-grows-joe-and-cosmo-sticker.webp",
+        "Cosmo Watering Sticker": "joes-grows-cosmo-watering-sticker.webp",
+        "Harvest Heroes White Emblem Sticker": "harvest-heroes-white-emblem-sticker.webp",
+        "Harvest Heroes Black Emblem Sticker": "harvest-heroes-black-emblem-sticker.webp"
+      },
+      "optionGroups": [
+        {
+          "label": "Sticker Design",
+          "options": [
+            "Nugs Not Drugs Pot Sticker",
+            "Take Me To Your Grower Alien Sticker",
+            "Harvest Heroes HH Sticker",
+            "Nugs Not Drugs Sticker",
+            "Joe's Grows Green QR Sticker",
+            "Joe's Grows Color QR Sticker",
+            "Cosmo Middle Finger Sticker",
+            "Joe & Cosmo Sticker",
+            "Cosmo Watering Sticker",
+            "Harvest Heroes White Emblem Sticker",
+            "Harvest Heroes Black Emblem Sticker"
+          ]
+        }
+      ],
+      "optionHelp": "Choose one sticker design per cart add. Add multiple stickers separately if you want more than one.",
+      "section": "stickers",
+      "enabled": true
+    }
+  ],
+  "requests": []
+}
