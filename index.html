@@ -493,6 +493,7 @@ footer {
   .music-player:not([data-radio-intro="true"]) .music-player-status { flex-basis: 100%; font-size: .84rem; }
 }
 
+  .custom-project-button{display:block;text-align:center;padding:13px 16px;margin-top:14px;border-radius:8px;background:#00b7ff;color:#071420;font-weight:800;text-decoration:none}.custom-project-button:hover,.custom-project-button:focus-visible{background:#81ddff;color:#071420}.custom-project-card .main-product-img{object-fit:contain}
 </style>
 </head>
 
@@ -576,6 +577,7 @@ footer {
     <div id="catalog-status" role="status">Loading merchandise…</div><div id="productGrid"></div>
   </section>
 
+  <div id="custom-project-sections"></div>
   <section class="section" id="cart">
     <div class="cart-section">
       <div class="section-title">Cart</div>
@@ -905,18 +907,29 @@ function toggleAffiliates() {
 
 function assetSrc(name){return name && name.startsWith("@asset-") ? "/api/catalog?action=asset&name="+encodeURIComponent(name) : "/images/"+name; }
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
-var catalogSections=[];
+var catalogSections=[],catalogLinks=[];
 function buildProducts() {
   var productGrid = document.getElementById("productGrid");
   productGrid.innerHTML = "";
+  var projectSections=document.getElementById("custom-project-sections");projectSections.replaceChildren();
 
   var groups = new Map();
   var links=document.getElementById("catalog-nav");links.replaceChildren();
   catalogSections.forEach(function(section){
     var row=document.createElement("section");row.id="shop-"+section.id;
     var title=document.createElement("h2");title.className="section-title";title.textContent=section.name;
-    var grid=document.createElement("div");grid.className="product-grid";row.append(title,grid);productGrid.appendChild(row);groups.set(section.id,grid);
+    var grid=document.createElement("div");grid.className="product-grid";row.append(title,grid);if(section.kind==="links"){row.className="section";projectSections.appendChild(row);}else productGrid.appendChild(row);groups.set(section.id,grid);
     var link=document.createElement("a");link.href="#"+row.id;link.textContent=section.name;links.appendChild(link);
+  });
+  catalogLinks.forEach(function(project){
+    const group=groups.get(project.section);if(!group)return;
+    let u;try{u=new URL(project.url);if(u.protocol!=="https:"||u.username||u.password)return;}catch{return;}
+    const card=document.createElement("article");card.className="card custom-project-card";
+    if(project.image){const img=document.createElement("img");img.className="main-product-img";img.src=assetSrc(project.image);img.alt=project.name;img.loading="lazy";img.onerror=()=>img.remove();card.appendChild(img);}
+    const content=document.createElement("div");content.className="card-content";
+    const title=document.createElement("div");title.className="card-title";title.textContent=project.name;content.appendChild(title);
+    if(project.description){const desc=document.createElement("div");desc.className="card-text";desc.textContent=project.description;content.appendChild(desc);}
+    const cta=document.createElement("a");cta.className="custom-project-button";cta.href=u.href;cta.target="_blank";cta.rel="noopener noreferrer";cta.textContent=project.button+" ↗";content.appendChild(cta);card.appendChild(content);group.appendChild(card);
   });
   products.forEach(function(product, index) {
     var card = document.createElement("div");
@@ -1305,7 +1318,7 @@ document.addEventListener("DOMContentLoaded", async function(){
     const response=await fetch("/api/catalog?action=public",{cache:"no-store"});
     if(!response.ok)throw new Error("Catalog unavailable");
     const catalog=await response.json();
-    products=catalog.products;catalogSections=catalog.sections;
+    products=catalog.products;catalogSections=catalog.sections;catalogLinks=catalog.links||[];
     buildProducts();status.textContent=products.length?"":"No products are currently available.";
     if(location.hash.startsWith("#shop-"))document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch(e){products=[];status.textContent="Merchandise is temporarily unavailable. Please refresh.";console.error(e);}
