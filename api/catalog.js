@@ -55,7 +55,7 @@ module.exports=async(req,res)=>{
  if(!s)return send(res,401,{error:'Sign in to manage the catalog'});
  if(action==='change-password'&&req.method==='POST'){
    const current=req.body?.current,next=req.body?.next,confirm=req.body?.confirm;
-   if(typeof next!=='string'||next!==confirm||!credentials.validPassword(next,s.user))return send(res,400,{error:'Use a matching passphrase of at least 16 characters. Four unrelated words are a good choice.'});
+   if(typeof next!=='string'||next!==confirm||!credentials.validPassword(next,s.user))return send(res,400,{error:'Use matching strong passwords of at least 8 characters. Avoid common passwords and repeated characters.'});
    if(await credentials.limited(req,s.user))return send(res,429,{error:'Too many attempts. Please try again after 15 minutes.'});
    if(!await credentials.verify(s.user,current,s.credential))return send(res,401,{error:'Current password is incorrect.'});
    const updated=await credentials.change(s.user,s.credential,next);
